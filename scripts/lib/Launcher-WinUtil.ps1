@@ -279,14 +279,16 @@ function Set-RegistryDWord {
 
 function Set-FreshWindowsDns {
     <#
-      Quad9 (9.9.9.9) : pas de log d'IP, fondation (pas un service qu'on eteint comme Mullvad DNS).
-      Filtre malware seulement, pas les pubs. IPv4/IPv6 separes (WinUtil). DoH si Windows le gère.
+      DNS4EU Protective : resolveur public europeen, gratuit, sans compte, DoH/DoT.
+      Resolution protectrice (malware, phishing, C&C). Les blocages ordonnes par la justice s'y appliquent.
+      IPv4/IPv6 separes (WinUtil). DoH si Windows le gere.
     #>
-    Write-Host "  -> DNS Quad9 (9.9.9.9, sans log IP)" -ForegroundColor Gray
+    Write-Host "  -> DNS DNS4EU Protective (Europe, resolution protectrice)" -ForegroundColor Gray
 
-    $v4 = @('9.9.9.9', '149.112.112.112')
-    $v6 = @('2620:fe::fe', '2620:fe::9')
-    $dohTemplate = 'https://dns.quad9.net/dns-query'
+    $v4 = @('86.54.11.1', '86.54.11.201')
+    $v6 = @('2a13:1001::86:54:11:1', '2a13:1001::86:54:11:201')
+    $dohTemplate = 'https://protective.joindns4.eu/dns-query'
+    $allDns = $v4 + $v6
 
     $adapters = @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' })
     if ($adapters.Count -eq 0) {
@@ -297,14 +299,14 @@ function Set-FreshWindowsDns {
     foreach ($adapter in $adapters) {
         try {
             Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses $v4 -ErrorAction Stop
-            Write-Host ("    {0} IPv4 Quad9" -f $adapter.Name) -ForegroundColor DarkGray
+            Write-Host ("    {0} IPv4 DNS4EU" -f $adapter.Name) -ForegroundColor DarkGray
         }
         catch {
             Write-Host ("    {0} IPv4 : {1}" -f $adapter.Name, $_.Exception.Message) -ForegroundColor DarkYellow
         }
         try {
             Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses $v6 -ErrorAction Stop
-            Write-Host ("    {0} IPv6 Quad9" -f $adapter.Name) -ForegroundColor DarkGray
+            Write-Host ("    {0} IPv6 DNS4EU" -f $adapter.Name) -ForegroundColor DarkGray
         }
         catch {
             Write-Host ("    {0} IPv6 ignore : {1}" -f $adapter.Name, $_.Exception.Message) -ForegroundColor DarkGray
@@ -312,7 +314,7 @@ function Set-FreshWindowsDns {
     }
 
     if (Get-Command Add-DnsClientDohServerAddress -ErrorAction SilentlyContinue) {
-        foreach ($ip in @('9.9.9.9', '149.112.112.112')) {
+        foreach ($ip in $allDns) {
             try {
                 $existing = Get-DnsClientDohServerAddress -ServerAddress $ip -ErrorAction SilentlyContinue
                 if ($existing) {
@@ -326,7 +328,7 @@ function Set-FreshWindowsDns {
                 Write-Host ("    DoH {0} : {1}" -f $ip, $_.Exception.Message) -ForegroundColor DarkGray
             }
         }
-        Write-Host "    DoH Quad9 active (requetes chiffrees, fallback UDP)." -ForegroundColor DarkGray
+        Write-Host "    DoH DNS4EU Protective active (requetes chiffrees, fallback UDP)." -ForegroundColor DarkGray
     }
 }
 
