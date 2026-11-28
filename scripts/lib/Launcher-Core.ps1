@@ -3,7 +3,7 @@
   Fonctions partagées Fresh Windows (launcher irm, clone local, tâches planifiées).
   Dot-sourcé depuis launcher.ps1 - utilise $RepoRef, $RepoRawRoot, $LauncherUrl, $FreshAppData du parent.
 #>
-if (-not $script:FreshWindowsLibEpoch) { $script:FreshWindowsLibEpoch = 61 }
+if (-not $script:FreshWindowsLibEpoch) { $script:FreshWindowsLibEpoch = 62 }
 
 function Wait-ForUser {
     if ($Host.Name -eq 'ConsoleHost') {
