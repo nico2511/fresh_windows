@@ -26,5 +26,11 @@
   "Wagnardsoft.DisplayDriverUninstaller",
   "Klocman.BulkCrapUninstaller",
   "OO-Software.ShutUp10",
-  "Syncthing.Syncthing"
+  "Syncthing.Syncthing",
+  {
+    "name": "ArtCraft Launcher",
+    "url": "https://github.com/storytold/craft-launcher/releases/download/v0.20.7/artcraft-launcher-0.20.7-windows-x64-portable.zip",
+    "shortcut": true,
+    "shortcutExe": "artcraft-launcher.exe"
+  }
 ]
